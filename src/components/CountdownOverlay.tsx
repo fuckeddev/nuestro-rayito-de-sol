@@ -58,8 +58,8 @@ export default function CountdownOverlay({
   const dashOffset = circumference * (1 - progress);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-gradient-to-b from-sun-100/95 via-sun-50/95 to-sun-200/95 backdrop-blur-md px-4">
-      <div className="w-full max-w-md sun-glass-card rounded-[2.5rem] p-8 sm:p-10 text-center animate-fade-slide-up">
+    <div className="fixed inset-0 z-40 h-[100dvh] overflow-y-auto flex items-center justify-center bg-gradient-to-b from-sun-100/95 via-sun-50/95 to-sun-200/95 backdrop-blur-md px-4 py-6">
+      <div className="w-full max-w-md sun-glass-card rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-10 text-center animate-fade-slide-up my-auto">
         <div className="flex justify-center mb-3">
           <RayitoSun size="md" mood="countdown" />
         </div>
@@ -69,11 +69,11 @@ export default function CountdownOverlay({
           ¡Llegó el gran momento!
         </span>
 
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-cocoa-900 mb-6">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-cocoa-900 mb-5 sm:mb-6">
           Nuestro Rayito de Sol se revela en...
         </h1>
 
-        <div className="relative mx-auto flex h-48 w-48 items-center justify-center mb-6">
+        <div className="relative mx-auto flex h-40 w-40 sm:h-48 sm:w-48 items-center justify-center mb-5 sm:mb-6">
           <svg className="h-full w-full -rotate-90" viewBox="0 0 200 200">
             <circle
               cx="100"
@@ -97,7 +97,7 @@ export default function CountdownOverlay({
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-display text-6xl font-bold text-cocoa-900 tabular-nums animate-pulse-soft">
+            <span className="font-display text-5xl sm:text-6xl font-bold text-cocoa-900 tabular-nums animate-pulse-soft">
               {secondsLeft}
             </span>
             <span className="text-xs font-bold uppercase tracking-widest text-cocoa-700">

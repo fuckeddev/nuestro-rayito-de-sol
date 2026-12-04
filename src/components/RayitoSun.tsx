@@ -9,10 +9,10 @@ interface RayitoSunProps {
   className?: string;
 }
 
-const SIZE_MAP = {
-  sm: 72,
-  md: 120,
-  lg: 176,
+const SIZE_CLASSES = {
+  sm: "w-14 h-14 sm:w-[72px] sm:h-[72px]",
+  md: "w-20 h-20 sm:w-[116px] sm:h-[116px]",
+  lg: "w-28 h-28 sm:w-44 sm:h-44",
 };
 
 export default function RayitoSun({
@@ -21,7 +21,6 @@ export default function RayitoSun({
   mood = "happy",
   className = "",
 }: RayitoSunProps) {
-  const px = SIZE_MAP[size];
   const cheekColor =
     accentGender === "girl"
       ? "#F092B3"
@@ -38,8 +37,7 @@ export default function RayitoSun({
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center select-none ${className}`}
-      style={{ width: px, height: px }}
+      className={`relative inline-flex items-center justify-center select-none shrink-0 ${SIZE_CLASSES[size]} ${className}`}
     >
       {/* Soft glowing halo */}
       <div
@@ -48,9 +46,7 @@ export default function RayitoSun({
 
       <svg
         viewBox="0 0 180 180"
-        width={px}
-        height={px}
-        className="relative z-10 drop-shadow-[0_10px_18px_rgba(229,162,41,0.28)]"
+        className="relative z-10 w-full h-full drop-shadow-[0_10px_18px_rgba(229,162,41,0.28)]"
         aria-label="Rayito de Sol sonriente"
       >
         {/* Rotating sun rays */}

@@ -53,7 +53,7 @@ export default function SunnyBackdrop({ accentGender = null }: SunnyBackdropProp
       {/* Left pastel balloon cluster (inspired by photo 1 & 2) */}
       <svg
         viewBox="0 0 220 260"
-        className="absolute -left-8 top-6 w-40 sm:w-56 opacity-80 balloon-float-1"
+        className="absolute -left-6 sm:-left-8 top-2 sm:top-6 w-28 sm:w-52 opacity-65 sm:opacity-80 balloon-float-1"
       >
         <circle cx="62" cy="70" r="46" fill="#FCEEA8" />
         <circle cx="118" cy="52" r="38" fill="#FFFDF4" stroke="#FCEEA8" strokeWidth="3" />
@@ -68,7 +68,7 @@ export default function SunnyBackdrop({ accentGender = null }: SunnyBackdropProp
       {/* Right pastel balloon cluster */}
       <svg
         viewBox="0 0 220 260"
-        className="absolute -right-8 top-10 w-40 sm:w-56 opacity-80 balloon-float-2"
+        className="absolute -right-6 sm:-right-8 top-4 sm:top-10 w-28 sm:w-52 opacity-65 sm:opacity-80 balloon-float-2"
       >
         <circle cx="155" cy="74" r="45" fill="#FADF73" opacity="0.85" />
         <circle cx="100" cy="56" r="36" fill="#FFFDF4" stroke="#F5C242" strokeWidth="2.5" />

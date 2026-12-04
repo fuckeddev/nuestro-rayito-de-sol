@@ -320,14 +320,14 @@ export default function AdminDashboard({
         : "¡Revelado!";
 
   return (
-    <div className="relative z-10 min-h-screen px-4 py-6 sm:py-8">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <div className="relative z-10 min-h-[100dvh] px-3.5 py-5 pb-16 sm:px-4 sm:py-8">
+      <div className="mx-auto max-w-5xl space-y-5 sm:space-y-6">
         {/* Top Admin Header */}
-        <header className="sun-glass-card rounded-[2rem] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+        <header className="sun-glass-card rounded-[1.75rem] sm:rounded-[2rem] p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+          <div className="flex items-center gap-3">
             <RayitoSun size="sm" mood="happy" />
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full bg-sun-200 px-2.5 py-0.5 text-[11px] font-extrabold text-cocoa-900">
                   <Shield className="w-3 h-3" /> Panel Admin
                 </span>
@@ -335,27 +335,27 @@ export default function AdminDashboard({
                   Estado: {phaseLabel}
                 </span>
               </div>
-              <h1 className="font-display text-2xl font-bold text-cocoa-900 mt-0.5">
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-cocoa-900 mt-0.5">
                 Nuestro Rayito de Sol
               </h1>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={onPreviewGuest}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-sun-100 hover:bg-sun-200 border border-sun-300 px-3.5 py-2 text-xs font-bold text-cocoa-900 transition"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-sun-100 hover:bg-sun-200 border border-sun-300 px-3 py-2 text-xs font-bold text-cocoa-900 transition"
             >
-              <Eye className="w-4 h-4" />
-              Ver vista de invitado
+              <Eye className="w-4 h-4 shrink-0" />
+              Vista invitado
             </button>
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-red-50 border border-sun-200 hover:border-red-200 px-3.5 py-2 text-xs font-bold text-cocoa-800 hover:text-red-700 transition"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] rounded-xl bg-white hover:bg-red-50 border border-sun-200 hover:border-red-200 px-3 py-2 text-xs font-bold text-cocoa-800 hover:text-red-700 transition"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4 shrink-0" />
               Salir
             </button>
           </div>
@@ -403,11 +403,11 @@ export default function AdminDashboard({
         </div>
 
         {/* Navigation Tabs */}
-        <nav className="flex flex-wrap gap-2">
+        <nav className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
           {(
             [
-              { id: "control", label: "Control de Revelación", icon: Sparkles },
-              { id: "videos", label: "Videos del Evento", icon: Film },
+              { id: "control", label: "Revelación", icon: Sparkles },
+              { id: "videos", label: "Videos", icon: Film },
               {
                 id: "wishes",
                 label: `Mensajes (${wishes.length})`,
@@ -415,7 +415,7 @@ export default function AdminDashboard({
               },
               {
                 id: "participants",
-                label: `Invitados y Roles (${participants.length})`,
+                label: `Roles (${participants.length})`,
                 icon: Users,
               },
             ] as const
@@ -424,14 +424,14 @@ export default function AdminDashboard({
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 font-display text-sm font-semibold transition ${
+              className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-2xl px-3 sm:px-4 py-2.5 font-display text-xs sm:text-sm font-semibold transition ${
                 activeTab === id
                   ? "sun-button-primary"
                   : "bg-white/85 border border-sun-200 text-cocoa-800 hover:bg-sun-100"
               }`}
             >
-              <Icon className="w-4 h-4" />
-              {label}
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{label}</span>
             </button>
           ))}
         </nav>
@@ -471,7 +471,7 @@ export default function AdminDashboard({
 
               <div
                 className={`rounded-2xl border-2 border-dashed border-sun-300 bg-sun-50/90 p-4 transition ${
-                  revealSecretUI ? "" : "blur-md select-none"
+                  revealSecretUI ? "" : "blur-md select-none pointer-events-none"
                 }`}
               >
                 <p className="text-xs font-bold text-cocoa-700 mb-3">
@@ -563,7 +563,7 @@ export default function AdminDashboard({
                     onChange={(e) =>
                       setDurationSeconds(Number(e.target.value) || 10)
                     }
-                    className="w-28 rounded-xl border-2 border-sun-200 bg-white px-3 py-2 text-sm font-bold text-cocoa-900 focus:border-sun-500 focus:outline-none"
+                    className="w-28 min-h-[44px] rounded-xl border-2 border-sun-200 bg-white px-3 py-2 text-base sm:text-sm font-bold text-cocoa-900 focus:border-sun-500 focus:outline-none"
                   />
                   <span className="text-xs font-semibold text-cocoa-700">
                     segundos (3 a 300)
@@ -701,7 +701,7 @@ export default function AdminDashboard({
                   </div>
 
                   <div className="space-y-2.5">
-                    <label className="w-full cursor-pointer rounded-xl bg-sun-100 hover:bg-sun-200 border border-sun-300 px-3.5 py-2.5 text-xs font-bold text-cocoa-900 flex items-center justify-center gap-2 transition">
+                    <label className="w-full min-h-[46px] cursor-pointer rounded-xl bg-sun-100 hover:bg-sun-200 border border-sun-300 px-3.5 py-2.5 text-xs font-bold text-cocoa-900 flex items-center justify-center gap-2 transition">
                       {uploadingSlot === slot ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -726,7 +726,7 @@ export default function AdminDashboard({
                       />
                     </label>
 
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-col sm:flex-row gap-2 sm:gap-1.5">
                       <input
                         type="url"
                         value={urlInputs[slot]}
@@ -737,13 +737,13 @@ export default function AdminDashboard({
                           }))
                         }
                         placeholder="O pega URL directa del video"
-                        className="flex-1 min-w-0 rounded-xl border border-sun-200 bg-white px-2.5 py-2 text-xs text-cocoa-900 focus:border-sun-500 focus:outline-none"
+                        className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-sun-200 bg-white px-3 py-2 text-base sm:text-xs text-cocoa-900 focus:border-sun-500 focus:outline-none"
                       />
                       <button
                         type="button"
                         disabled={actionLoading !== null}
                         onClick={() => saveVideoUrl(slot, urlInputs[slot])}
-                        className="rounded-xl bg-sun-300 hover:bg-sun-400 px-3 py-2 text-xs font-bold text-cocoa-900 transition"
+                        className="min-h-[44px] rounded-xl bg-sun-300 hover:bg-sun-400 px-4 py-2 text-xs font-bold text-cocoa-900 transition"
                       >
                         Guardar
                       </button>
@@ -754,7 +754,7 @@ export default function AdminDashboard({
                         type="button"
                         disabled={actionLoading !== null}
                         onClick={() => saveVideoUrl(slot, null)}
-                        className="w-full rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 py-1.5 text-xs font-bold text-red-700 transition"
+                        className="w-full min-h-[42px] rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 py-1.5 text-xs font-bold text-red-700 transition"
                       >
                         Quitar video
                       </button>
@@ -789,9 +789,9 @@ export default function AdminDashboard({
                           : "bg-white/95 border-sun-200"
                       }`}
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-display text-base font-bold text-cocoa-900">
+                          <span className="font-display text-base font-bold text-cocoa-900 break-words">
                             {w.author_name}
                           </span>
                           {w.author_vote && (
@@ -807,14 +807,14 @@ export default function AdminDashboard({
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-cocoa-800">{w.message}</p>
+                        <p className="text-sm text-cocoa-800 break-words">{w.message}</p>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => handleToggleWishHidden(w)}
-                          className="rounded-xl border border-sun-200 bg-sun-50 hover:bg-sun-100 px-3 py-1.5 text-xs font-bold text-cocoa-900 flex items-center gap-1"
+                          className="min-h-[42px] rounded-xl border border-sun-200 bg-sun-50 hover:bg-sun-100 px-3 py-1.5 text-xs font-bold text-cocoa-900 flex items-center gap-1"
                         >
                           {w.is_hidden ? (
                             <>
@@ -829,7 +829,7 @@ export default function AdminDashboard({
                         <button
                           type="button"
                           onClick={() => handleDeleteWish(w.id)}
-                          className="rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 p-2 text-red-700"
+                          className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 p-2 text-red-700"
                           aria-label="Eliminar mensaje"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -868,8 +868,8 @@ export default function AdminDashboard({
                       key={p.id}
                       className="rounded-2xl bg-white/95 border border-sun-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-base font-bold text-cocoa-900">
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
+                        <span className="font-display text-base font-bold text-cocoa-900 break-words">
                           {p.name}
                         </span>
                         <span
@@ -889,7 +889,7 @@ export default function AdminDashboard({
                             )
                           }
                           aria-label={`Rol de ${p.name}`}
-                          className="rounded-xl border border-sun-300 bg-sun-50 px-3 py-1.5 text-xs font-bold text-cocoa-900 focus:border-sun-500 focus:outline-none"
+                          className="flex-1 sm:flex-none min-h-[44px] rounded-xl border border-sun-300 bg-sun-50 px-3 py-1.5 text-base sm:text-xs font-bold text-cocoa-900 focus:border-sun-500 focus:outline-none"
                         >
                           <option value="invitado">Invitado</option>
                           <option value="papas">Papás</option>
@@ -899,7 +899,7 @@ export default function AdminDashboard({
                         <button
                           type="button"
                           onClick={() => handleDeleteParticipant(p.id)}
-                          className="rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 p-2 text-red-700"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 p-2 text-red-700"
                           aria-label={`Eliminar a ${p.name}`}
                         >
                           <Trash2 className="w-4 h-4" />

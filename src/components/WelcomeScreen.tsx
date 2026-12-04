@@ -68,19 +68,19 @@ export default function WelcomeScreen({
   }
 
   return (
-    <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md sun-glass-card rounded-[2rem] p-7 sm:p-9 text-center animate-fade-slide-up">
-        <div className="flex justify-center mb-3">
+    <div className="relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-3.5 py-6 sm:px-4 sm:py-10">
+      <div className="w-full max-w-md sun-glass-card rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-9 text-center animate-fade-slide-up">
+        <div className="flex justify-center mb-2.5 sm:mb-3">
           <RayitoSun size="lg" mood="happy" />
         </div>
 
-        <p className="font-script text-xl text-sun-600 mb-1">
+        <p className="font-script text-lg sm:text-xl text-sun-600 mb-1">
           ¡Bienvenidos a celebrar!
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-cocoa-900 tracking-tight mb-2">
+        <h1 className="font-display text-2xl sm:text-4xl font-bold text-cocoa-900 tracking-tight mb-2">
           Nuestro Rayito de Sol
         </h1>
-        <p className="text-sm sm:text-base text-cocoa-700 leading-relaxed mb-7">
+        <p className="text-sm sm:text-base text-cocoa-700 leading-relaxed mb-6 sm:mb-7">
           Hoy descubrimos juntos si viene un pequeño solcito azul o una dulce
           estrellita rosada. Solo dinos tu nombre para comenzar.
         </p>
@@ -97,7 +97,6 @@ export default function WelcomeScreen({
               id="guest-name"
               type="text"
               maxLength={80}
-              autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ej. Tía Laura, Primo Juan..."
@@ -114,7 +113,7 @@ export default function WelcomeScreen({
           <button
             type="submit"
             disabled={submitting}
-            className="sun-button-primary w-full rounded-2xl py-3.5 px-6 font-display text-lg font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
+            className="sun-button-primary w-full min-h-[48px] rounded-2xl py-3.5 px-6 font-display text-lg font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -147,18 +146,18 @@ export default function WelcomeScreen({
 
       {/* Staff Login Modal */}
       {showStaffModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-cocoa-900/40 backdrop-blur-sm px-4">
-          <div className="w-full max-w-sm sun-glass-card rounded-3xl p-6 sm:p-7 relative animate-fade-slide-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-cocoa-900/40 backdrop-blur-sm px-4 py-6">
+          <div className="w-full max-w-sm sun-glass-card rounded-3xl p-5 sm:p-7 relative animate-fade-slide-up">
             <button
               type="button"
               onClick={() => setShowStaffModal(false)}
-              className="absolute right-4 top-4 rounded-full p-1.5 text-cocoa-700 hover:bg-sun-100 transition"
+              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-cocoa-700 hover:bg-sun-100 transition"
               aria-label="Cerrar"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-4 pr-8">
               <RayitoSun size="sm" />
               <div>
                 <h2 className="font-display text-xl font-bold text-cocoa-900">
@@ -181,7 +180,7 @@ export default function WelcomeScreen({
                   onChange={(e) => setStaffUser(e.target.value)}
                   placeholder="papas o admin"
                   autoComplete="username"
-                  className="w-full rounded-xl border-2 border-sun-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-cocoa-900 focus:border-sun-500 focus:outline-none"
+                  className="w-full rounded-xl border-2 border-sun-200 bg-white px-3.5 py-2.5 text-base font-semibold text-cocoa-900 focus:border-sun-500 focus:outline-none"
                 />
               </div>
 
@@ -195,7 +194,7 @@ export default function WelcomeScreen({
                   onChange={(e) => setStaffPass(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="w-full rounded-xl border-2 border-sun-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-cocoa-900 focus:border-sun-500 focus:outline-none"
+                  className="w-full rounded-xl border-2 border-sun-200 bg-white px-3.5 py-2.5 text-base font-semibold text-cocoa-900 focus:border-sun-500 focus:outline-none"
                 />
               </div>
 
@@ -208,7 +207,7 @@ export default function WelcomeScreen({
               <button
                 type="submit"
                 disabled={staffLoading}
-                className="sun-button-primary w-full rounded-xl py-3 font-display text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
+                className="sun-button-primary w-full min-h-[48px] rounded-xl py-3 font-display text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {staffLoading ? (
                   <>

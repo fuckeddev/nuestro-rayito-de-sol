@@ -309,7 +309,7 @@ export default function HomePage() {
 
   if (loading || !eventConfig) {
     return (
-      <main className="relative min-h-screen flex flex-col items-center justify-center px-4">
+      <main className="relative min-h-[100dvh] flex flex-col items-center justify-center px-4">
         <SunnyBackdrop />
         <div className="relative z-10 flex flex-col items-center gap-4 text-center">
           <RayitoSun size="md" mood="happy" />
@@ -325,7 +325,7 @@ export default function HomePage() {
   // Admin full control view (unless previewing guest view)
   if (isAdmin && !adminPreviewGuest) {
     return (
-      <main className="relative min-h-screen">
+      <main className="relative min-h-[100dvh]">
         <SunnyBackdrop />
         <AdminDashboard
           eventConfig={eventConfig}
@@ -345,7 +345,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="relative min-h-screen">
+    <main className="relative min-h-[100dvh]">
       <SunnyBackdrop accentGender={accentGender} />
 
       {/* Top quick return bar when Admin is previewing or Papás want to sign out */}
