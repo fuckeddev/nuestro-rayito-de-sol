@@ -1,0 +1,263 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import confetti from "canvas-confetti";
+import { Film, Heart, Loader2, PartyPopper, Send, Sparkles } from "lucide-react";
+import { getGenderTheme } from "@/lib/theme";
+import type { GenderChoice } from "@/lib/types";
+import RayitoSun from "./RayitoSun";
+
+interface RevealScreenProps {
+  participantName: string;
+  userVote: GenderChoice | null;
+  revealedGender: GenderChoice;
+  revealVideoUrl: string | null;
+  boyCount: number;
+  girlCount: number;
+  onSendWish: (message: string) => Promise<void>;
+}
+
+export default function RevealScreen({
+  participantName,
+  userVote,
+  revealedGender,
+  revealVideoUrl,
+  boyCount,
+  girlCount,
+  onSendWish,
+}: RevealScreenProps) {
+  const revealedTheme = getGenderTheme(revealedGender);
+  const guessedRight = userVote !== null && userVote === revealedGender;
+  const missedGuess = userVote !== null && userVote !== revealedGender;
+
+  const [wishText, setWishText] = useState("");
+  const [sendingWish, setSendingWish] = useState(false);
+  const [wishSent, setWishSent] = useState(false);
+
+  const totalVotes = boyCount + girlCount;
+  const winnersCount = revealedGender === "boy" ? boyCount : girlCount;
+  const winnersPct =
+    totalVotes > 0 ? Math.round((winnersCount / totalVotes) * 100) : 0;
+
+  function fireCelebrationConfetti() {
+    const colors = revealedTheme.confettiColors;
+    confetti({
+      particleCount: 95,
+      spread: 80,
+      origin: { y: 0.55 },
+      colors,
+    });
+    setTimeout(() => {
+      confetti({
+        particleCount: 65,
+        angle: 60,
+        spread: 60,
+        origin: { x: 0.1, y: 0.65 },
+        colors,
+      });
+      confetti({
+        particleCount: 65,
+        angle: 120,
+        spread: 60,
+        origin: { x: 0.9, y: 0.65 },
+        colors,
+      });
+    }, 280);
+  }
+
+  useEffect(() => {
+    if (guessedRight || userVote === null) {
+      fireCelebrationConfetti();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealedGender, guessedRight]);
+
+  async function handleWishSubmit(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = wishText.trim();
+    if (!trimmed) return;
+    setSendingWish(true);
+    try {
+      await onSendWish(trimmed);
+      setWishText("");
+      setWishSent(true);
+      setTimeout(() => setWishSent(false), 3000);
+    } finally {
+      setSendingWish(false);
+    }
+  }
+
+  return (
+    <div className="relative z-10 min-h-screen px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-3xl space-y-6">
+        {/* Main Reveal Card */}
+        <section
+          className={`sun-glass-card rounded-[2.25rem] p-6 sm:p-10 text-center animate-fade-slide-up ${revealedTheme.ringClass}`}
+        >
+          <div className="flex justify-center mb-3">
+            <RayitoSun size="lg" accentGender={revealedGender} mood="excited" />
+          </div>
+
+          <p className="font-script text-2xl text-sun-600 mb-1">
+            Nuestro Rayito de Sol es...
+          </p>
+
+          <div
+            className={`mx-auto inline-flex items-center gap-2.5 rounded-full border-2 px-6 py-2.5 font-display text-3xl sm:text-5xl font-bold shadow-sm my-3 ${revealedTheme.cardClass}`}
+          >
+            <span>{revealedTheme.emoji}</span>
+            <span>¡ES {revealedTheme.label.toUpperCase()}!</span>
+            <span>{revealedTheme.emoji}</span>
+          </div>
+
+          {/* Personalized outcome: Confetti winner vs Sweet comforting message */}
+          {guessedRight && (
+            <div
+              className={`mt-5 rounded-3xl border-2 p-5 sm:p-6 ${revealedTheme.softPanelClass}`}
+            >
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-1 text-sm font-extrabold text-cocoa-900 shadow-sm mb-2">
+                <PartyPopper className="w-4 h-4 text-sun-600" />
+                ¡LE ATINASTE, {participantName.toUpperCase()}!
+              </div>
+              <p className="text-base sm:text-lg font-bold text-cocoa-900">
+                ¡Tu intuición brilló como el sol! Acertaste que viene{" "}
+                {revealedTheme.articleLabel}.
+              </p>
+              <button
+                type="button"
+                onClick={fireCelebrationConfetti}
+                className={`mt-4 inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 font-display text-sm font-semibold transition ${revealedTheme.accentButtonClass}`}
+              >
+                <Sparkles className="w-4 h-4" />
+                ¡Lanzar más confeti!
+              </button>
+            </div>
+          )}
+
+          {missedGuess && (
+            <div className="mt-5 rounded-3xl border-2 border-sun-300 bg-gradient-to-br from-sun-50 via-sun-100/90 to-white p-5 sm:p-6">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-1 text-sm font-extrabold text-sun-600 shadow-sm mb-2">
+                <Heart className="w-4 h-4 fill-sun-400 text-sun-600" />
+                ¡Casi, {participantName}! 💛
+              </div>
+              <p className="text-base sm:text-lg font-bold text-cocoa-900 leading-relaxed">
+                Aunque apostaste por{" "}
+                <span className="underline decoration-sun-400 decoration-2">
+                  {userVote === "girl" ? "Niña 🎀" : "Niño 🧸"}
+                </span>
+                , nuestro Rayito de Sol eligió sorprendernos siendo{" "}
+                <span className={revealedTheme.textAccentClass}>
+                  {revealedTheme.articleLabel}
+                </span>
+                . ¡Lo más hermoso es celebrar juntos su llegada llena de amor!
+              </p>
+            </div>
+          )}
+
+          {userVote === null && (
+            <div className="mt-5 rounded-3xl border-2 border-sun-300 bg-sun-100/80 p-5">
+              <p className="text-base sm:text-lg font-bold text-cocoa-900">
+                ¡Qué alegría compartir contigo este momento mágico, {participantName}!
+                Bienvenido seas, pequeño Rayito de Sol ☀️
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* Secondary Reveal Video */}
+        <section className="sun-glass-card rounded-[2rem] p-6 sm:p-8 text-center animate-fade-slide-up">
+          <div className="inline-flex items-center gap-2 rounded-full bg-sun-100 border border-sun-300 px-3.5 py-1 text-xs font-bold text-cocoa-800 mb-3">
+            <Film className="w-3.5 h-3.5 text-sun-600" />
+            Video especial de la revelación
+          </div>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-cocoa-900 mb-4">
+            Un recuerdo para guardar por siempre
+          </h2>
+
+          {revealVideoUrl ? (
+            <div className="overflow-hidden rounded-3xl border-2 border-sun-300 bg-cocoa-900/95 shadow-lg">
+              <video
+                key={revealVideoUrl}
+                src={revealVideoUrl}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="w-full max-h-[62vh] mx-auto rounded-2xl object-contain"
+              />
+            </div>
+          ) : (
+            <div className="rounded-3xl border-2 border-dashed border-sun-300 bg-sun-100/70 px-6 py-10 text-sm font-semibold text-cocoa-700">
+              ☀️ El video secundario aún no ha sido cargado por el anfitrión, ¡pero
+              la celebración continúa en familia!
+            </div>
+          )}
+        </section>
+
+        {/* Final Prediction Summary */}
+        <section className="sun-glass-card rounded-[2rem] p-6 sm:p-7 animate-fade-slide-up">
+          <h3 className="font-display text-lg sm:text-xl font-bold text-cocoa-900 text-center mb-4">
+            Así estuvo la votación de los invitados
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+            <div className="rounded-2xl bg-girl-50 border border-girl-200 p-4">
+              <p className="text-xs font-bold text-girl-700">🎀 Team Niña</p>
+              <p className="font-display text-3xl font-bold text-girl-700">
+                {girlCount}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-boy-50 border border-boy-200 p-4">
+              <p className="text-xs font-bold text-boy-700">🧸 Team Niño</p>
+              <p className="font-display text-3xl font-bold text-boy-700">
+                {boyCount}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-sun-100 border border-sun-300 p-4">
+              <p className="text-xs font-bold text-cocoa-800">✨ Aciertos</p>
+              <p className="font-display text-3xl font-bold text-cocoa-900">
+                {winnersPct}%
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Post-reveal Wishes Box */}
+        <section className="sun-glass-card rounded-[2rem] p-6 sm:p-7 animate-fade-slide-up">
+          <h3 className="font-display text-lg sm:text-xl font-bold text-cocoa-900 mb-1">
+            Envía tus felicitaciones a los papás 💌
+          </h3>
+          <p className="text-xs sm:text-sm text-cocoa-700 mb-3">
+            ¡Ya que conoces la noticia, déjales un saludo lleno de amor!
+          </p>
+          <form onSubmit={handleWishSubmit} className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="text"
+              maxLength={500}
+              value={wishText}
+              onChange={(e) => setWishText(e.target.value)}
+              placeholder={`Escribe tu felicitación como ${participantName}...`}
+              className="flex-1 rounded-2xl border-2 border-sun-200 bg-white px-4 py-3 text-sm font-semibold text-cocoa-900 focus:border-sun-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={sendingWish || !wishText.trim()}
+              className={`rounded-2xl px-5 py-3 font-display text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60 ${revealedTheme.accentButtonClass}`}
+            >
+              {sendingWish ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
+              Enviar
+            </button>
+          </form>
+          {wishSent && (
+            <p className="mt-2 text-xs font-bold text-emerald-700">
+              ✨ ¡Felicitación enviada a los papás!
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
