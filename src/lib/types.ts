@@ -28,6 +28,8 @@ export interface Participant {
   name: string;
   vote: GenderChoice | null;
   role: UserRole;
+  auth_user_id?: string | null;
+  login_username?: string | null;
   created_at: string;
   updated_at: string;
 }

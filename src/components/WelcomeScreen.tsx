@@ -178,7 +178,7 @@ export default function WelcomeScreen({
                   type="text"
                   value={staffUser}
                   onChange={(e) => setStaffUser(e.target.value)}
-                  placeholder="papas o admin"
+                  placeholder="Tu nombre o usuario"
                   autoComplete="username"
                   className="w-full rounded-xl border-2 border-sun-200 bg-white px-3.5 py-2.5 text-base font-semibold text-cocoa-900 focus:border-sun-500 focus:outline-none"
                 />

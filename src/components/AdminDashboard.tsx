@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -8,6 +8,7 @@ import {
   EyeOff,
   Film,
   Heart,
+  KeyRound,
   Loader2,
   LogOut,
   Play,
@@ -17,6 +18,7 @@ import {
   Trash2,
   Upload,
   Users,
+  X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getGenderTheme } from "@/lib/theme";
@@ -67,6 +69,13 @@ export default function AdminDashboard({
     boy: "",
     girl: "",
   });
+
+  const [editingParticipant, setEditingParticipant] =
+    useState<Participant | null>(null);
+  const [assignRole, setAssignRole] = useState<UserRole>("papas");
+  const [assignUsername, setAssignUsername] = useState("");
+  const [assignPassword, setAssignPassword] = useState("");
+  const [showAssignPassword, setShowAssignPassword] = useState(false);
 
   const boyCount = participants.filter((p) => p.vote === "boy").length;
   const girlCount = participants.filter((p) => p.vote === "girl").length;
@@ -284,26 +293,71 @@ export default function AdminDashboard({
     }
   }
 
-  async function handleChangeParticipantRole(id: string, role: UserRole) {
+  function openAssignModal(p: Participant) {
+    setEditingParticipant(p);
+    setAssignRole(p.role === "invitado" ? "papas" : p.role);
+    setAssignUsername(p.login_username ?? p.name);
+    setAssignPassword("");
+    setShowAssignPassword(false);
+    setErrorMsg(null);
+  }
+
+  async function handleSaveParticipantCredentials(e: FormEvent) {
+    e.preventDefault();
+    if (!editingParticipant) return;
+
+    setActionLoading("assign-credentials");
+    setErrorMsg(null);
     try {
-      const { error } = await supabase
-        .from("participants")
-        .update({ role, updated_at: new Date().toISOString() })
-        .eq("id", id);
+      const { data, error } = await supabase.rpc(
+        "admin_assign_participant_credentials",
+        {
+          p_participant_id: editingParticipant.id,
+          p_role: assignRole,
+          p_password: assignPassword.trim() ? assignPassword : null,
+          p_username: assignUsername.trim() ? assignUsername.trim() : null,
+        }
+      );
       if (error) throw error;
+
+      const updated = data as Participant;
       await onRefreshAll();
-      notify("Rol de usuario actualizado.");
+      setEditingParticipant(null);
+
+      if (updated.role === "invitado") {
+        notify(`${updated.name} volvió al rol de Invitado.`);
+      } else {
+        notify(
+          `¡Listo! ${updated.name} ahora es ${
+            updated.role === "papas" ? "Papás" : "Admin"
+          } (usuario de acceso: "${updated.login_username ?? updated.name}").`
+        );
+      }
     } catch (err) {
       fail(err);
+    } finally {
+      setActionLoading(null);
     }
   }
 
-  async function handleDeleteParticipant(id: string) {
+  async function handleDeleteParticipant(p: Participant) {
     try {
+      if (p.auth_user_id) {
+        const { error: demoteErr } = await supabase.rpc(
+          "admin_assign_participant_credentials",
+          {
+            p_participant_id: p.id,
+            p_role: "invitado",
+            p_password: null,
+            p_username: null,
+          }
+        );
+        if (demoteErr) throw demoteErr;
+      }
       const { error } = await supabase
         .from("participants")
         .delete()
-        .eq("id", id);
+        .eq("id", p.id);
       if (error) throw error;
       await onRefreshAll();
       notify("Participante eliminado.");
@@ -850,8 +904,9 @@ export default function AdminDashboard({
               Invitados registrados y asignación de roles ({participants.length})
             </h2>
             <p className="text-xs text-cocoa-700">
-              Puedes asignar el rol <span className="font-bold">Papás</span> a
-              cualquier invitado registrado para habilitarle el botón de
+              Reconoce a los papás en la lista y dales rol de{" "}
+              <span className="font-bold">Papás</span> con su usuario y
+              contraseña para que entren con su propio nombre y vean los
               mensajes en vivo.
             </p>
 
@@ -863,42 +918,64 @@ export default function AdminDashboard({
               <div className="space-y-2.5">
                 {participants.map((p) => {
                   const t = getGenderTheme(p.vote);
+                  const roleBadge =
+                    p.role === "papas"
+                      ? {
+                          label: "💛 Papás",
+                          cls: "bg-sun-200 text-cocoa-900 border border-sun-400",
+                        }
+                      : p.role === "admin"
+                        ? {
+                            label: "🛡️ Admin",
+                            cls: "bg-cocoa-900 text-sun-50 border border-cocoa-800",
+                          }
+                        : {
+                            label: "Invitado",
+                            cls: "bg-stone-100 text-stone-700 border border-stone-200",
+                          };
+
                   return (
                     <div
                       key={p.id}
                       className="rounded-2xl bg-white/95 border border-sun-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
-                      <div className="flex flex-wrap items-center gap-2 min-w-0">
-                        <span className="font-display text-base font-bold text-cocoa-900 break-words">
-                          {p.name}
-                        </span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${t.badgeClass}`}
-                        >
-                          {p.vote ? `${t.emoji} ${t.label}` : "Sin voto"}
-                        </span>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display text-base font-bold text-cocoa-900 break-words">
+                            {p.name}
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${t.badgeClass}`}
+                          >
+                            {p.vote ? `${t.emoji} ${t.label}` : "Sin voto"}
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${roleBadge.cls}`}
+                          >
+                            {roleBadge.label}
+                          </span>
+                        </div>
+                        {p.login_username && (
+                          <p className="text-[11px] font-bold text-emerald-700 flex items-center gap-1 break-words">
+                            <KeyRound className="w-3 h-3 shrink-0" />
+                            Usuario de acceso: {p.login_username}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <select
-                          value={p.role}
-                          onChange={(e) =>
-                            handleChangeParticipantRole(
-                              p.id,
-                              e.target.value as UserRole
-                            )
-                          }
-                          aria-label={`Rol de ${p.name}`}
-                          className="flex-1 sm:flex-none min-h-[44px] rounded-xl border border-sun-300 bg-sun-50 px-3 py-1.5 text-base sm:text-xs font-bold text-cocoa-900 focus:border-sun-500 focus:outline-none"
+                        <button
+                          type="button"
+                          onClick={() => openAssignModal(p)}
+                          className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-sun-100 hover:bg-sun-200 border border-sun-300 px-3.5 py-2 text-xs font-bold text-cocoa-900 transition"
                         >
-                          <option value="invitado">Invitado</option>
-                          <option value="papas">Papás</option>
-                          <option value="admin">Admin</option>
-                        </select>
+                          <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                          Asignar rol y clave
+                        </button>
 
                         <button
                           type="button"
-                          onClick={() => handleDeleteParticipant(p.id)}
+                          onClick={() => handleDeleteParticipant(p)}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 p-2 text-red-700"
                           aria-label={`Eliminar a ${p.name}`}
                         >
@@ -913,6 +990,150 @@ export default function AdminDashboard({
           </section>
         )}
       </div>
+
+      {/* Assign Role & Password Modal */}
+      {editingParticipant && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-cocoa-900/45 backdrop-blur-sm px-4 py-6">
+          <div className="w-full max-w-md sun-glass-card rounded-3xl p-5 sm:p-7 relative animate-fade-slide-up">
+            <button
+              type="button"
+              onClick={() => setEditingParticipant(null)}
+              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-cocoa-700 hover:bg-sun-100 transition"
+              aria-label="Cerrar"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="pr-8 mb-4">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sun-200 px-2.5 py-0.5 text-[11px] font-extrabold text-cocoa-900 mb-1">
+                <KeyRound className="w-3 h-3" /> Rol y contraseña
+              </span>
+              <h2 className="font-display text-xl font-bold text-cocoa-900 break-words">
+                {editingParticipant.name}
+              </h2>
+              <p className="text-xs text-cocoa-700">
+                Configura su rol y sus credenciales para entrar desde “Acceso
+                Papás / Admin”.
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleSaveParticipantCredentials}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-bold text-cocoa-800 mb-1.5">
+                  Rol asignado
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { value: "invitado", label: "Invitado" },
+                      { value: "papas", label: "💛 Papás" },
+                      { value: "admin", label: "🛡️ Admin" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setAssignRole(opt.value)}
+                      className={`min-h-[44px] rounded-xl border-2 px-2 py-2 text-xs font-bold transition ${
+                        assignRole === opt.value
+                          ? "border-sun-500 bg-sun-200 text-cocoa-900"
+                          : "border-sun-200 bg-white text-cocoa-700 hover:bg-sun-50"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {assignRole !== "invitado" && (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-cocoa-800 mb-1">
+                      Usuario para iniciar sesión
+                    </label>
+                    <input
+                      type="text"
+                      value={assignUsername}
+                      onChange={(e) => setAssignUsername(e.target.value)}
+                      placeholder={editingParticipant.name}
+                      className="w-full min-h-[44px] rounded-xl border-2 border-sun-200 bg-white px-3.5 py-2.5 text-base font-semibold text-cocoa-900 focus:border-sun-500 focus:outline-none"
+                    />
+                    <p className="mt-1 text-[11px] text-cocoa-700">
+                      Pueden ingresar escribiendo exactamente este nombre (sin
+                      importar mayúsculas o tildes).
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-cocoa-800 mb-1">
+                      Contraseña
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showAssignPassword ? "text" : "password"}
+                        value={assignPassword}
+                        onChange={(e) => setAssignPassword(e.target.value)}
+                        placeholder={
+                          editingParticipant.auth_user_id
+                            ? "Dejar vacío para mantener la actual"
+                            : "Mínimo 4 caracteres"
+                        }
+                        className="w-full min-h-[44px] rounded-xl border-2 border-sun-200 bg-white pl-3.5 pr-12 py-2.5 text-base font-semibold text-cocoa-900 focus:border-sun-500 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowAssignPassword((v) => !v)}
+                        className="absolute right-1 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg text-cocoa-700 hover:bg-sun-100"
+                        aria-label="Mostrar u ocultar contraseña"
+                      >
+                        {showAssignPassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {errorMsg && (
+                <p className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">
+                  {errorMsg}
+                </p>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setEditingParticipant(null)}
+                  className="min-h-[46px] flex-1 rounded-xl border border-sun-300 bg-white px-4 py-2.5 text-sm font-bold text-cocoa-800 hover:bg-sun-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading === "assign-credentials"}
+                  className="sun-button-primary min-h-[46px] flex-1 rounded-xl px-4 py-2.5 font-display text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {actionLoading === "assign-credentials" ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Guardando...
+                    </>
+                  ) : (
+                    "Guardar cambios"
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

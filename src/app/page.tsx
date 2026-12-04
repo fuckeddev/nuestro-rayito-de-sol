@@ -223,12 +223,23 @@ export default function HomePage() {
       );
       setAuthRole(role);
 
-      // If parents log in without a guest profile yet, let them jump right into the guest experience
-      if (role === "papas" && !guestSession) {
-        await handleRegisterGuest("Papás");
-      } else {
-        await fetchAllData();
+      // If parents log in, restore their linked participant session if Admin assigned them one
+      if (role === "papas") {
+        const { data: linkedSession } = await supabase.rpc(
+          "get_my_participant_session"
+        );
+        if (linkedSession && typeof linkedSession === "object") {
+          saveGuestSession(linkedSession as GuestSession);
+          await fetchAllData();
+          return;
+        }
+        if (!guestSession) {
+          await handleRegisterGuest("Papás");
+          return;
+        }
       }
+
+      await fetchAllData();
     },
     [fetchAllData, guestSession, handleRegisterGuest]
   );

@@ -17,19 +17,20 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 });
 
-const USERNAME_EMAIL_MAP: Record<string, string> = {
-  admin: "admin@rayitodesol.app",
-  administrador: "admin@rayitodesol.app",
-  papas: "papas@rayitodesol.app",
-  papás: "papas@rayitodesol.app",
-  papa: "papas@rayitodesol.app",
-  mama: "papas@rayitodesol.app",
-};
+export function normalizeUsername(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
 
 export function resolveLoginEmail(usernameOrEmail: string): string {
   const cleaned = usernameOrEmail.trim().toLowerCase();
   if (cleaned.includes("@")) return cleaned;
-  return USERNAME_EMAIL_MAP[cleaned] ?? `${cleaned}@rayitodesol.app`;
+  const slug = normalizeUsername(cleaned);
+  return `${slug}@rayitodesol.app`;
 }
 
 export function extractAuthRole(appMetadata?: Record<string, unknown>): UserRole | null {
