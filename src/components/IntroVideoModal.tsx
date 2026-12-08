@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Film, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Film, Sparkles, VolumeX } from "lucide-react";
 import type { GenderChoice } from "@/lib/types";
 import { getGenderTheme } from "@/lib/theme";
+import { enforceMutedVideo } from "@/lib/video";
 import RayitoSun from "./RayitoSun";
 
 interface IntroVideoModalProps {
@@ -20,7 +21,15 @@ export default function IntroVideoModal({
   onContinue,
 }: IntroVideoModalProps) {
   const [ended, setEnded] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const theme = getGenderTheme(vote);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    enforceMutedVideo(video);
+    void video.play().catch(() => {});
+  }, [videoUrl]);
 
   return (
     <div className="relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-3.5 py-6 pb-24 sm:px-4 sm:py-8 sm:pb-10">
@@ -47,18 +56,24 @@ export default function IntroVideoModal({
           <div className="mb-5">
             <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-sun-300 bg-cocoa-900/95 shadow-lg">
               <video
+                ref={videoRef}
                 key={videoUrl}
                 src={videoUrl}
                 controls
                 autoPlay
+                muted
                 playsInline
                 preload="metadata"
+                onLoadedMetadata={(e) => enforceMutedVideo(e.currentTarget)}
+                onPlay={(e) => enforceMutedVideo(e.currentTarget)}
+                onVolumeChange={(e) => enforceMutedVideo(e.currentTarget)}
                 onEnded={() => setEnded(true)}
                 className="w-full max-h-[55dvh] mx-auto rounded-2xl object-contain"
               />
             </div>
-            <p className="mt-2 text-[11px] font-semibold text-cocoa-700/80">
-              Si tu teléfono pausa el sonido al iniciar, toca ▶ en el video.
+            <p className="mt-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-cocoa-700/80">
+              <VolumeX className="w-3.5 h-3.5 text-sun-600 shrink-0" />
+              Video sin sonido · Si no inicia automáticamente en tu celular, toca ▶.
             </p>
           </div>
         ) : (

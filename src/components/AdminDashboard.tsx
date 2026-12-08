@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { getGenderTheme } from "@/lib/theme";
+import { enforceMutedVideo } from "@/lib/video";
 import type {
   EventConfig,
   EventSecrets,
@@ -697,9 +698,9 @@ export default function AdminDashboard({
                 [
                   {
                     slot: "intro" as VideoSlot,
-                    title: "Video 1 · Video Inicial",
+                    title: "Video 1 · Video Inicial (Sin sonido)",
                     subtitle:
-                      "Se muestra justo después de que cada invitado vota.",
+                      "Se muestra sin sonido justo después de que cada invitado vota.",
                     currentUrl: eventConfig.intro_video_url,
                     isSecret: false,
                   },
@@ -741,8 +742,24 @@ export default function AdminDashboard({
                           key={currentUrl}
                           src={currentUrl}
                           controls
+                          muted={slot === "intro"}
                           playsInline
                           preload="metadata"
+                          onLoadedMetadata={
+                            slot === "intro"
+                              ? (e) => enforceMutedVideo(e.currentTarget)
+                              : undefined
+                          }
+                          onPlay={
+                            slot === "intro"
+                              ? (e) => enforceMutedVideo(e.currentTarget)
+                              : undefined
+                          }
+                          onVolumeChange={
+                            slot === "intro"
+                              ? (e) => enforceMutedVideo(e.currentTarget)
+                              : undefined
+                          }
                           className="w-full h-44 bg-black object-contain"
                         />
                       ) : (
