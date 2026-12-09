@@ -2,10 +2,11 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import confetti from "canvas-confetti";
-import { Film, Heart, Loader2, PartyPopper, Send, Sparkles } from "lucide-react";
+import { Film, Heart, Loader2, MessageCircleHeart, PartyPopper, Send, Sparkles } from "lucide-react";
 import { getGenderTheme } from "@/lib/theme";
-import type { GenderChoice } from "@/lib/types";
+import type { GenderChoice, Wish } from "@/lib/types";
 import RayitoSun from "./RayitoSun";
+import WishesBookModal from "./WishesBookModal";
 
 interface RevealScreenProps {
   participantName: string;
@@ -14,6 +15,7 @@ interface RevealScreenProps {
   revealVideoUrl: string | null;
   boyCount: number;
   girlCount: number;
+  wishes: Wish[];
   onSendWish: (message: string) => Promise<void>;
 }
 
@@ -24,15 +26,18 @@ export default function RevealScreen({
   revealVideoUrl,
   boyCount,
   girlCount,
+  wishes,
   onSendWish,
 }: RevealScreenProps) {
   const revealedTheme = getGenderTheme(revealedGender);
   const guessedRight = userVote !== null && userVote === revealedGender;
   const missedGuess = userVote !== null && userVote !== revealedGender;
+  const visibleWishesCount = wishes.filter((w) => !w.is_hidden).length;
 
   const [wishText, setWishText] = useState("");
   const [sendingWish, setSendingWish] = useState(false);
   const [wishSent, setWishSent] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
 
   const totalVotes = boyCount + girlCount;
   const winnersCount = revealedGender === "boy" ? boyCount : girlCount;
@@ -162,6 +167,17 @@ export default function RevealScreen({
               </p>
             </div>
           )}
+
+          <div className="mt-4 sm:mt-5 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setCommentsOpen(true)}
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-sun-300 bg-sun-100/95 hover:bg-sun-200/90 px-5 py-3 font-display text-sm sm:text-base font-semibold text-cocoa-900 shadow-sm transition"
+            >
+              <MessageCircleHeart className="w-5 h-5 text-sun-600 shrink-0" />
+              <span>Ver comentarios y buenos deseos ({visibleWishesCount})</span>
+            </button>
+          </div>
         </section>
 
         {/* Secondary Reveal Video */}
@@ -261,8 +277,27 @@ export default function RevealScreen({
               ✨ ¡Felicitación enviada a los papás!
             </p>
           )}
+
+          <div className="mt-4 pt-4 border-t border-sun-200/80 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setCommentsOpen(true)}
+              className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl bg-sun-100 hover:bg-sun-200 border border-sun-300 px-5 py-2.5 font-display text-sm font-semibold text-cocoa-900 transition"
+            >
+              <MessageCircleHeart className="w-4 h-4 text-sun-600 shrink-0" />
+              <span>Volver a ver los comentarios ({visibleWishesCount})</span>
+            </button>
+          </div>
         </section>
       </div>
+
+      <WishesBookModal
+        open={commentsOpen}
+        onClose={() => setCommentsOpen(false)}
+        wishes={wishes}
+        title="Comentarios y Buenos Deseos"
+        emptySubtitle="Sé el primero en dejar una felicitación para los papás."
+      />
     </div>
   );
 }

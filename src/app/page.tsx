@@ -412,6 +412,7 @@ export default function HomePage() {
           revealVideoUrl={eventConfig.reveal_video_url}
           boyCount={boyCount}
           girlCount={girlCount}
+          wishes={wishes}
           onSendWish={handleSendWish}
         />
       ) : !guestSession.vote || isChangingVote ? (
